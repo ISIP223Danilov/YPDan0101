@@ -37,7 +37,7 @@ namespace YPDan0101
                 return;
             }
 
-            // Используем YpDan0101Entities и Users (без подчеркивания)
+            // Используем YpDan0101Entities и Users (
             using (var db = new YpDan0101Entities())
             {
                 var user = db.Users.FirstOrDefault(u => u.Login == login && u.Password == password);

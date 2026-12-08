@@ -77,6 +77,7 @@ namespace YPDan0101
                     Stock = totalStock,
                     ProductImage = productImage
                 });
+               
             }
 
             IcProducts.ItemsSource = viewModelList;
