@@ -7,8 +7,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "YPDan0101", "YPDan0101\YPDa
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Элементы решения", "Элементы решения", "{754FC069-D67B-A9D7-50A1-8D1CA196D8F1}"
 	ProjectSection(SolutionItems) = preProject
-		..\..\..\Downloads\bd.png = ..\..\..\Downloads\bd.png
-		..\..\..\OneDrive\Документы\УПЭКсельАльша.xlsx = ..\..\..\OneDrive\Документы\УПЭКсельАльша.xlsx
+		..\..\..\Pictures\bd.png = ..\..\..\Pictures\bd.png
+		..\..\..\Downloads\Yp0101Dan.xlsx = ..\..\..\Downloads\Yp0101Dan.xlsx
+		..\..\..\Documents\Ypscript.sql = ..\..\..\Documents\Ypscript.sql
 	EndProjectSection
 EndProject
 Global

@@ -12,16 +12,16 @@ namespace YPDan0101
     using System;
     using System.Collections.Generic;
     
-    public partial class Roles_
+    public partial class ProductCategories
     {
-        public Roles_()
+        public ProductCategories()
         {
-            this.Users_ = new HashSet<Users_>();
+            this.Products = new HashSet<Products>();
         }
     
-        public string ID_Role { get; set; }
-        public string RoleName { get; set; }
+        public string ID_Category { get; set; }
+        public string Category_Name { get; set; }
     
-        public virtual ICollection<Users_> Users_ { get; set; }
+        public virtual ICollection<Products> Products { get; set; }
     }
 }

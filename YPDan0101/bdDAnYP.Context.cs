@@ -13,10 +13,10 @@ namespace YPDan0101
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
     
-    public partial class YPDAn0101Entities2 : DbContext
+    public partial class YpDan0101Entities : DbContext
     {
-        public YPDAn0101Entities2()
-            : base("name=YPDAn0101Entities2")
+        public YpDan0101Entities()
+            : base("name=YpDan0101Entities")
         {
         }
     
@@ -25,16 +25,16 @@ namespace YPDan0101
             throw new UnintentionalCodeFirstException();
         }
     
-        public DbSet<Manufactures_> Manufactures_ { get; set; }
-        public DbSet<Orders_> Orders_ { get; set; }
-        public DbSet<OrderStatuses_> OrderStatuses_ { get; set; }
-        public DbSet<ProductCategories_> ProductCategories_ { get; set; }
-        public DbSet<Products_> Products_ { get; set; }
-        public DbSet<PVZ_> PVZ_ { get; set; }
-        public DbSet<Roles_> Roles_ { get; set; }
-        public DbSet<Suppliers_> Suppliers_ { get; set; }
+        public DbSet<C_Available_sizes_> C_Available_sizes_ { get; set; }
+        public DbSet<Manufactures> Manufactures { get; set; }
+        public DbSet<Orders> Orders { get; set; }
+        public DbSet<OrderStatuses> OrderStatuses { get; set; }
+        public DbSet<ProductCategories> ProductCategories { get; set; }
+        public DbSet<Products> Products { get; set; }
+        public DbSet<PVZ> PVZ { get; set; }
+        public DbSet<Roles> Roles { get; set; }
+        public DbSet<Suppliers> Suppliers { get; set; }
         public DbSet<sysdiagrams> sysdiagrams { get; set; }
-        public DbSet<Users_> Users_ { get; set; }
-        public DbSet<OrderProduct_> OrderProduct_ { get; set; }
+        public DbSet<Users> Users { get; set; }
     }
 }

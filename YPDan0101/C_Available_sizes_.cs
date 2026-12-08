@@ -12,16 +12,13 @@ namespace YPDan0101
     using System;
     using System.Collections.Generic;
     
-    public partial class PVZ_
+    public partial class C_Available_sizes_
     {
-        public PVZ_()
-        {
-            this.Orders_ = new HashSet<Orders_>();
-        }
+        public string ID_AvS { get; set; }
+        public Nullable<double> Available_size { get; set; }
+        public Nullable<double> Quantity_in_stock { get; set; }
+        public string ID_Product { get; set; }
     
-        public string ID_PVZ { get; set; }
-        public string Adress { get; set; }
-    
-        public virtual ICollection<Orders_> Orders_ { get; set; }
+        public virtual Products Products { get; set; }
     }
 }

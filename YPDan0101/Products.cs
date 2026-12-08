@@ -12,8 +12,13 @@ namespace YPDan0101
     using System;
     using System.Collections.Generic;
     
-    public partial class Products_
+    public partial class Products
     {
+        public Products()
+        {
+            this.C_Available_sizes_ = new HashSet<C_Available_sizes_>();
+        }
+    
         public string ID_Product { get; set; }
         public string Produckt_SKU { get; set; }
         public string Product_name { get; set; }
@@ -23,13 +28,13 @@ namespace YPDan0101
         public string ID_Manufacturer { get; set; }
         public string ID_Category { get; set; }
         public Nullable<double> Current_discount { get; set; }
-        public Nullable<double> Quantity_in_stock { get; set; }
-        public string Product_description { get; set; }
+        public string Size_range { get; set; }
+        public string Описание_товара { get; set; }
         public string Photo { get; set; }
     
-        public virtual Manufactures_ Manufactures_ { get; set; }
-        public virtual ProductCategories_ ProductCategories_ { get; set; }
-        public virtual OrderProduct_ OrderProduct_ { get; set; }
-        public virtual Suppliers_ Suppliers_ { get; set; }
+        public virtual ICollection<C_Available_sizes_> C_Available_sizes_ { get; set; }
+        public virtual Manufactures Manufactures { get; set; }
+        public virtual ProductCategories ProductCategories { get; set; }
+        public virtual Suppliers Suppliers { get; set; }
     }
 }

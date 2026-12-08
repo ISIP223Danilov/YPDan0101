@@ -12,25 +12,16 @@ namespace YPDan0101
     using System;
     using System.Collections.Generic;
     
-    public partial class Orders_
+    public partial class OrderStatuses
     {
-        public Orders_()
+        public OrderStatuses()
         {
-            this.OrderProduct_ = new HashSet<OrderProduct_>();
+            this.Orders = new HashSet<Orders>();
         }
     
-        public string ID_Order { get; set; }
-        public string Order_item_number { get; set; }
-        public Nullable<System.DateTime> Order_Date { get; set; }
-        public Nullable<System.DateTime> Delivery_Date { get; set; }
-        public string ID_PVZ { get; set; }
-        public string ID_User { get; set; }
-        public Nullable<double> Code { get; set; }
         public string ID_OrderStatus { get; set; }
+        public string Status { get; set; }
     
-        public virtual ICollection<OrderProduct_> OrderProduct_ { get; set; }
-        public virtual OrderStatuses_ OrderStatuses_ { get; set; }
-        public virtual PVZ_ PVZ_ { get; set; }
-        public virtual Users_ Users_ { get; set; }
+        public virtual ICollection<Orders> Orders { get; set; }
     }
 }

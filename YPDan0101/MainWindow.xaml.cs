@@ -18,7 +18,7 @@ namespace YPDan0101
     public partial class MainWindow : Window
     {
         // Твой контекст базы данных (имя может отличаться, проверь в Model1.Context.cs)
-        private YPDAn0101Entities2 db = new YPDAn0101Entities2();
+        private YpDan0101Entities db = new YpDan0101Entities();
 
         public MainWindow()
         {
@@ -36,22 +36,24 @@ namespace YPDan0101
                 return;
             }
 
-            // Ищем пользователя в БД (используем LINQ)
-            var user = db.Users_.FirstOrDefault(u => u.Login == login && u.Password == password);
-
-            if (user != null)
+            // Используем YpDan0101Entities и Users (без подчеркивания)
+            using (var db = new YpDan0101Entities())
             {
-                // Передаем ФИО и Название роли в каталог
-                string roleName = user.Roles_.RoleName; // Добавили _ к Roles
-                string fio = user.FIO;
+                var user = db.Users.FirstOrDefault(u => u.Login == login && u.Password == password);
 
-                CatalogWindow catalog = new CatalogWindow(roleName, fio);
-                catalog.Show();
-                this.Close(); // Закрываем окно логина
-            }
-            else
-            {
-                MessageBox.Show("Неверный логин или пароль!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                if (user != null)
+                {
+                    string roleName = user.Roles.RoleName;
+                    string fio = user.FIO;
+
+                    CatalogWindow catalog = new CatalogWindow(roleName, fio);
+                    catalog.Show();
+                    this.Close();
+                }
+                else
+                {
+                    MessageBox.Show("Неверный логин или пароль!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
         }
 
