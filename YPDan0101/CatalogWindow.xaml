@@ -11,13 +11,14 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Верхняя панель (Шапка) с дополнительным фоном #7FFF00 -->
+        <!-- Верхняя панель (Шапка) -->
         <Border Grid.Row="0" Background="#7FFF00" BorderBrush="Gray" BorderThickness="0,0,0,1">
             <Grid>
+                <!-- ВОТ ЭТИ ДВА ЭЛЕМЕНТА ДОЛЖНЫ БЫТЬ -->
                 <TextBlock x:Name="TbRole" Foreground="Black" VerticalAlignment="Center" Margin="15,0,0,0" FontSize="16" FontWeight="Bold"/>
+
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,15,0">
                     <TextBlock x:Name="TbUserFIO" Foreground="Black" VerticalAlignment="Center" Margin="0,0,20,0" FontSize="16"/>
-                    <!-- Кнопка "Выход" в цвете акцента #00FA9A -->
                     <Button Content="Выход" Width="100" Height="35" Click="BtnLogout_Click" 
                             Background="#00FA9A" BorderBrush="#00FA9A" FontWeight="Bold" FontSize="14"/>
                 </StackPanel>
@@ -26,22 +27,19 @@
 
         <!-- Список товаров -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <!-- ВОТ ЭТОТ ЭЛЕМЕНТ -->
             <ItemsControl x:Name="IcProducts">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <!-- Карточка -->
                         <Border BorderBrush="Black" BorderThickness="2" Margin="5" Padding="10">
-
-                            <!-- Настройка цвета фона через триггеры -->
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="Background" Value="White"/>
                                     <Style.Triggers>
-                                        <!-- Зеленый при скидке > 15% -->
                                         <DataTrigger Binding="{Binding IsHighDiscount}" Value="True">
                                             <Setter Property="Background" Value="#2E8B57"/>
                                         </DataTrigger>
-                                        <!-- Голубой, если нет на складе -->
                                         <DataTrigger Binding="{Binding IsOutOfStock}" Value="True">
                                             <Setter Property="Background" Value="LightBlue"/>
                                         </DataTrigger>
@@ -52,15 +50,13 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="120"/>
-                                    <!-- Фото -->
                                     <ColumnDefinition Width="*"/>
-                                    <!-- Инфо -->
                                     <ColumnDefinition Width="120"/>
-                                    <!-- Скидка -->
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Фото -->
-                                <Image Grid.Column="0" Source="{Binding PhotoPath}" Width="100" Height="100" Stretch="Uniform"/>
+                                <!-- КАРТИНКА -->
+                                <Image Grid.Column="0" Source="{Binding ProductImage}" Width="100" Height="100" Stretch="Uniform" Margin="5"/>
+                                
 
                                 <!-- Информация -->
                                 <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
@@ -74,9 +70,8 @@
                                     <TextBlock Text="{Binding ManufacturerName, StringFormat='Производитель: {0}'}" FontSize="14"/>
                                     <TextBlock Text="{Binding SupplierName, StringFormat='Поставщик: {0}'}" FontSize="14"/>
 
-                                    <!-- Блок с ценой -->
+                                    <!-- Цена -->
                                     <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-                                        <!-- Обычная цена (если скидки нет) -->
                                         <TextBlock Text="{Binding Price, StringFormat='{}{0} руб.'}" FontWeight="Bold" FontSize="16">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
@@ -90,7 +85,6 @@
                                             </TextBlock.Style>
                                         </TextBlock>
 
-                                        <!-- Перечеркнутая цена (если скидка > 0) -->
                                         <StackPanel Orientation="Horizontal">
                                             <StackPanel.Style>
                                                 <Style TargetType="StackPanel">
@@ -111,7 +105,7 @@
                                     <TextBlock Text="{Binding Stock, StringFormat='Количество на складе: {0}'}" FontSize="14"/>
                                 </StackPanel>
 
-                                <!-- Действующая скидка (правый блок) -->
+                                <!-- Скидка (справа) -->
                                 <Border Grid.Column="2" BorderBrush="Black" BorderThickness="2" Width="80" Height="80" VerticalAlignment="Center" HorizontalAlignment="Center">
                                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                                         <TextBlock Text="Действующая" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" FontSize="12"/>

@@ -15,6 +15,7 @@ using System.Windows.Shapes;
 
 namespace YPDan0101
 {
+    // 94d5ous@gmail.com uzWC67
     public partial class MainWindow : Window
     {
         // Твой контекст базы данных (имя может отличаться, проверь в Model1.Context.cs)

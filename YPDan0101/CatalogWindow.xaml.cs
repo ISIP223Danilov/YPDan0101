@@ -36,38 +36,46 @@ namespace YPDan0101
 
             foreach (var p in productsFromDb)
             {
-                // ИСПРАВЛЕНИЕ: Путь к папке "picture" и заглушка "picture.png"
-                string imgPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "picture", p.Photo ?? "picture.png");
+                // 1. Формируем имя файла (заменяем .jpg на .png, так как у тебя в папке png)
+                string fileName = p.Photo ?? "picture.png";
+                string imgPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "picture", fileName.Replace(".jpg", ".png"));
 
-                // Если файла нет, ставим заглушку
-                if (!System.IO.File.Exists(imgPath))
+                // 2. Загружаем картинку. Если файла нет - берем заглушку picture.png
+                BitmapImage productImage = null;
+                if (System.IO.File.Exists(imgPath))
                 {
-                    imgPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "picture", "picture.png");
+                    productImage = new BitmapImage(new Uri(imgPath));
+                }
+                else
+                {
+                    // Если нет картинки товара, ставим заглушку
+                    string stubPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "picture", "picture.png");
+                    if (System.IO.File.Exists(stubPath))
+                    {
+                        productImage = new BitmapImage(new Uri(stubPath));
+                    }
                 }
 
-                // Подсчет остатков (если красное - замени на нужное свойство, как обсуждали)
+                // 3. Считаем остатки
                 int totalStock = 0;
-                var sizesProperty = p.C_Available_sizes_;
-                if (sizesProperty != null)
+                if (p.C_Available_sizes_ != null)
                 {
-                    totalStock = sizesProperty.Sum(s => (int)(s.Quantity_in_stock ?? 0));
+                    totalStock = p.C_Available_sizes_.Sum(s => (int)(s.Quantity_in_stock ?? 0));
                 }
 
+                // 4. Добавляем в список
                 viewModelList.Add(new ProductViewModel
                 {
                     ProductName = p.Product_name,
-                    // Если тут ошибка, проверь название поля в Products.cs (Описание_товара)
                     Description = p.Описание_товара,
-
                     CategoryName = p.ProductCategories?.Category_Name ?? "Без категории",
                     ManufacturerName = p.Manufactures?.Manufacturer_Name ?? "Неизвестно",
                     SupplierName = p.Suppliers?.Supplier_Name ?? "Неизвестно",
-
                     Price = (decimal)p.Price,
                     Discount = (int)(p.Current_discount ?? 0),
                     UnitName = p.Unit_of_measurement,
                     Stock = totalStock,
-                    PhotoPath = imgPath
+                    ProductImage = productImage
                 });
             }
 
@@ -93,7 +101,9 @@ namespace YPDan0101
         public int Discount { get; set; }
         public string UnitName { get; set; }
         public int Stock { get; set; }
-        public string PhotoPath { get; set; }
+
+        // ТЕПЕРЬ ТУТ ХРАНИТСЯ КАРТИНКА (BitmapImage), а не строка пути
+        public BitmapImage ProductImage { get; set; }
 
         public decimal FinalPrice => Price * (1 - (decimal)Discount / 100);
         public bool IsHighDiscount => Discount > 15;
