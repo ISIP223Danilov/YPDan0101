@@ -179,6 +179,20 @@
       <DependentUpon>Model1.edmx</DependentUpon>
       <LastGenOutput>Model1.cs</LastGenOutput>
     </Content>
+    <Resource Include="picture\1.jpg" />
+    <Resource Include="picture\10.jpg" />
+    <Resource Include="picture\2.jpg" />
+    <Resource Include="picture\3.jpg" />
+    <Resource Include="picture\4.jpg" />
+    <Resource Include="picture\5.jpg" />
+    <Resource Include="picture\6.jpg" />
+    <Resource Include="picture\7.jpg" />
+    <Resource Include="picture\8.jpg" />
+    <Resource Include="picture\9.jpg" />
+    <Resource Include="picture\Icon.ico" />
+    <Resource Include="picture\Icon.JPG" />
+    <Resource Include="picture\Icon.png" />
+    <Resource Include="picture\picture.png" />
     <Content Include="skriptyp0101.sql" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
