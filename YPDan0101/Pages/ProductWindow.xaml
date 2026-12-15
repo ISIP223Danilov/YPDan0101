@@ -15,11 +15,11 @@
             <Grid>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
                     <Button x:Name="BtnBack" Content="← Назад" Click="BtnBack_Click"/>
-                    <TextBlock Text="Список товаров" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Text="Список товаров" FontSize="24" FontWeight="Bold" VerticalAlignment="Center" Margin="15,0,0,0"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,20,0">
-                    <Button x:Name="BtnOrders" Content="Заказы" Click="BtnOrders_Click"/>
-                    <Button x:Name="BtnProfile" Content="Профиль" Click="BtnProfile_Click"/>
+                    <Button x:Name="BtnOrders" Content="Заказы" Click="BtnOrders_Click" Margin="0,0,10,0"/>
+                    <Button x:Name="BtnProfile" Content="Профиль" Click="BtnProfile_Click" Margin="0,0,15,0"/>
                     <TextBlock x:Name="TbUserInfo" Text="Пользователь" FontSize="16" VerticalAlignment="Center"/>
                 </StackPanel>
             </Grid>
@@ -35,32 +35,32 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Поиск:" VerticalAlignment="Center"/>
+                    <TextBlock Text="Поиск:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                     <TextBox x:Name="TbSearch" Width="200" Height="25" TextChanged="FilterChanged"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="Поставщик:" VerticalAlignment="Center"/>
+                    <TextBlock Text="Поставщик:" VerticalAlignment="Center" Margin="0,0,5,0"/>
                     <ComboBox x:Name="CbSupplierFilter" Width="150" Height="25" SelectionChanged="FilterChanged"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="Сортировка:" VerticalAlignment="Center"/>
-                    <ComboBox x:Name="CbSort" Width="150" Height="25" SelectionChanged="FilterChanged">
+                    <TextBlock Text="Сортировка:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <ComboBox x:Name="CbSort" Width="180" Height="34" SelectionChanged="FilterChanged">
                         <ComboBoxItem Content="По умолчанию" IsSelected="True"/>
                         <ComboBoxItem Content="Количество (по возрастанию)"/>
                         <ComboBoxItem Content="Количество (по убыванию)"/>
                     </ComboBox>
                 </StackPanel>
                 <StackPanel x:Name="AdminPanel" Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button x:Name="BtnAddProduct" Content="Добавить товар" Click="BtnAddProduct_Click"/>
-                    <Button x:Name="BtnEditProduct" Content="Редактировать" Click="BtnEditProduct_Click"/>
+                    <Button x:Name="BtnAddProduct" Content="Добавить товар" Click="BtnAddProduct_Click" Margin="0,0,10,0"/>
+                    <Button x:Name="BtnEditProduct" Content="Редактировать" Click="BtnEditProduct_Click" Margin="0,0,10,0"/>
                     <Button x:Name="BtnDeleteProduct" Content="Удалить" Background="{DynamicResource DangerBrush}" Foreground="White" Click="BtnDeleteProduct_Click"/>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- ОТКЛЮЧАЕМ ВИРТУАЛИЗАЦИЮ, ЧТОБЫ КАРТИНКИ НЕ ПРОПАДАЛИ -->
         <ListBox x:Name="LbProducts" Grid.Row="2" Margin="10" BorderThickness="0" 
                  Background="{DynamicResource PrimaryBackgroundBrush}"
+                 HorizontalContentAlignment="Stretch"
                  VirtualizingStackPanel.IsVirtualizing="False">
             <ListBox.ItemTemplate>
                 <DataTemplate>
@@ -92,6 +92,7 @@
                                     <TextBlock Text=" руб." FontSize="16" FontWeight="Bold" TextDecorations="{Binding PriceDecoration, Mode=OneWay}"/>
                                 </StackPanel>
                             </StackPanel>
+
                             <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <Border BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Padding="5" Background="{DynamicResource PrimaryBackgroundBrush}" Margin="0,0,0,10">
                                     <StackPanel>

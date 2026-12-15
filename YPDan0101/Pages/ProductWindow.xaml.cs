@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.IO;
 
 
 namespace YPDan0101.Pages
@@ -66,41 +67,81 @@ namespace YPDan0101.Pages
         // Безопасная загрузка картинки с заглушкой
         private BitmapImage LoadImageSafe(string photoFileName)
         {
-            try
+            string fileName = string.IsNullOrWhiteSpace(photoFileName)
+                ? "picture.png"
+                : Path.GetFileName(photoFileName.Trim());
+
+            string nameNoExt = Path.GetFileNameWithoutExtension(fileName);
+
+            // Поддерживаем любые форматы и регистры расширений
+            string[] candidates = new[]
             {
-                string path = string.IsNullOrEmpty(photoFileName) ? "picture.png" : photoFileName;
+        fileName,
+        nameNoExt + ".png",
+        nameNoExt + ".jpg",
+        nameNoExt + ".jpeg",
+        nameNoExt + ".PNG",
+        nameNoExt + ".JPG"
+    };
 
-                // Пробуем найти файл с разными расширениями, если точного нет
-                string imagesDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images");
-                string fullPath = Path.Combine(imagesDir, path);
+            // Возможные папки: рядом с exe (bin\Debug\Images) И в корне самого проекта (..\..\Images)
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            string[] folders = new[]
+            {
+        Path.Combine(baseDir, "Images"),
+        Path.GetFullPath(Path.Combine(baseDir, @"..\..\Images")),
+        Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\Images"))
+    };
 
-                if (!File.Exists(fullPath))
+            // 1. Ищем на диске во всех папках
+            foreach (var dir in folders)
+            {
+                if (!Directory.Exists(dir)) continue;
+
+                foreach (var name in candidates)
                 {
-                    string nameNoExt = Path.GetFileNameWithoutExtension(path);
-                    foreach (var ext in new[] { ".png", ".jpg", ".jpeg" })
+                    string fullPath = Path.Combine(dir, name);
+                    if (File.Exists(fullPath))
                     {
-                        string candidate = Path.Combine(imagesDir, nameNoExt + ext);
-                        if (File.Exists(candidate))
+                        try
                         {
-                            fullPath = candidate;
-                            break;
+                            BitmapImage img = new BitmapImage();
+                            img.BeginInit();
+                            img.UriSource = new Uri(fullPath, UriKind.Absolute);
+                            img.CacheOption = BitmapCacheOption.OnLoad;
+                            img.EndInit();
+                            img.Freeze();
+                            return img;
                         }
+                        catch { }
                     }
                 }
+            }
 
-                if (!File.Exists(fullPath))
-                    fullPath = Path.Combine(imagesDir, "picture.png");
+            // 2. Ищем во встроенных ресурсах проекта
+            foreach (var name in candidates)
+            {
+                try
+                {
+                    var uri = new Uri($"pack://application:,,,/YPDan0101;component/Images/{name}", UriKind.Absolute);
+                    var img = new BitmapImage(uri);
+                    img.Freeze();
+                    return img;
+                }
+                catch { }
+            }
 
-                if (!File.Exists(fullPath))
-                    return null;
+            // 3. Заглушка picture.png
+            foreach (var dir in folders)
+            {
+                string fallback = Path.Combine(dir, "picture.png");
+                if (File.Exists(fallback))
+                    return new BitmapImage(new Uri(fallback, UriKind.Absolute));
+            }
 
-                BitmapImage img = new BitmapImage();
-                img.BeginInit();
-                img.UriSource = new Uri(fullPath, UriKind.Absolute);
-                img.CacheOption = BitmapCacheOption.OnLoad;
-                img.EndInit();
-                img.Freeze();
-                return img;
+            try
+            {
+                return new BitmapImage(new Uri("pack://application:,,,/YPDan0101;component/Images/picture.png", UriKind.Absolute));
             }
             catch
             {
