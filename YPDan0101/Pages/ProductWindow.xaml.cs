@@ -223,17 +223,54 @@ namespace YPDan0101.Pages
         }
         private void BtnDeleteProduct_Click(object sender, RoutedEventArgs e)
         {
-            if (!(LbProducts.SelectedItem is ProductItem p)) { MessageBox.Show("Выберите товар.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
-            using (var db = new YpDan0101Entities1())
+            if (!(LbProducts.SelectedItem is ProductItem p))
             {
-                int orderCount = db.Database.SqlQuery<int>(
-                    "SELECT COUNT(*) FROM OrderProduct WHERE ID_Product = @p0", p.ID).FirstOrDefault();
-                if (orderCount > 0) { MessageBox.Show("Товар есть в заказах, удалить нельзя.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Stop); return; }
+                MessageBox.Show("Выберите товар для удаления.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
 
-                var del = db.Products.FirstOrDefault(x => x.ID_Product == p.ID);
-                if (del != null) { db.Products.Remove(del); db.SaveChanges(); LoadData(); }
+            if (MessageBox.Show($"Вы действительно хотите удалить товар «{p.ProductName}»?", "Подтверждение удаления",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
+
+            try
+            {
+                using (var db = new YpDan0101Entities1())
+                {
+                    // 1. Проверяем, нет ли товара в заказах (класс OrderProduct)
+                    bool inOrders = db.OrderProduct.Any(po => po.ID_Product == p.ID);
+                    if (inOrders)
+                    {
+                        MessageBox.Show("Невозможно удалить товар, так как он присутствует в оформленных заказах!",
+                            "Ошибка удаления", MessageBoxButton.OK, MessageBoxImage.Error);
+                        return;
+                    }
+
+                    // 2. Удаляем связанные размеры товара
+                    var sizes = db.C_Available_sizes_.Where(s => s.ID_Product == p.ID).ToList();
+                    if (sizes.Any())
+                    {
+                        db.C_Available_sizes_.RemoveRange(sizes);
+                    }
+
+                    // 3. Удаляем сам товар
+                    var del = db.Products.FirstOrDefault(x => x.ID_Product == p.ID);
+                    if (del != null)
+                    {
+                        db.Products.Remove(del);
+                        db.SaveChanges();
+                        LoadData();
+                        MessageBox.Show("Товар успешно удалён.", "Информация", MessageBoxButton.OK, MessageBoxImage.Information);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка при удалении товара:\n" + (ex.InnerException?.InnerException?.Message ?? ex.Message),
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
+
         private void BtnOrders_Click(object sender, RoutedEventArgs e) { MessageBox.Show("Окно заказов (Модуль 4)."); }
     }
 }
