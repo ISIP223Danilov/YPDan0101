@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
 
 namespace YPDan0101.Pages
 {
@@ -17,6 +20,7 @@ namespace YPDan0101.Pages
         public string UnitOfMeasurement { get; set; }
         public double QuantityInStock { get; set; }
         public string Photo { get; set; }
+        public BitmapImage PhotoImage { get; set; }
         public string CategoryName { get; set; }
         public string DiscountText { get; set; }
         public double ActiveDiscount { get; set; }
@@ -59,6 +63,51 @@ namespace YPDan0101.Pages
             }
         }
 
+        // Безопасная загрузка картинки с заглушкой
+        private BitmapImage LoadImageSafe(string photoFileName)
+        {
+            try
+            {
+                string path = string.IsNullOrEmpty(photoFileName) ? "picture.png" : photoFileName;
+
+                // Пробуем найти файл с разными расширениями, если точного нет
+                string imagesDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images");
+                string fullPath = Path.Combine(imagesDir, path);
+
+                if (!File.Exists(fullPath))
+                {
+                    string nameNoExt = Path.GetFileNameWithoutExtension(path);
+                    foreach (var ext in new[] { ".png", ".jpg", ".jpeg" })
+                    {
+                        string candidate = Path.Combine(imagesDir, nameNoExt + ext);
+                        if (File.Exists(candidate))
+                        {
+                            fullPath = candidate;
+                            break;
+                        }
+                    }
+                }
+
+                if (!File.Exists(fullPath))
+                    fullPath = Path.Combine(imagesDir, "picture.png");
+
+                if (!File.Exists(fullPath))
+                    return null;
+
+                BitmapImage img = new BitmapImage();
+                img.BeginInit();
+                img.UriSource = new Uri(fullPath, UriKind.Absolute);
+                img.CacheOption = BitmapCacheOption.OnLoad;
+                img.EndInit();
+                img.Freeze();
+                return img;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         private void LoadData()
         {
             using (var db = new YpDan0101Entities1())
@@ -85,7 +134,8 @@ namespace YPDan0101.Pages
                         SupplierName = p.Suppliers?.Supplier_Name,
                         UnitOfMeasurement = p.Unit_of_measurement,
                         QuantityInStock = qty,
-                        Photo = string.IsNullOrEmpty(p.Photo) ? "/Images/picture.png" : "/Images/" + p.Photo,
+                        Photo = string.IsNullOrEmpty(p.Photo) ? "picture.png" : p.Photo,
+                        PhotoImage = LoadImageSafe(p.Photo),
                         CategoryName = p.ProductCategories?.Category_Name,
                         DiscountText = discount.ToString("0") + "%",
                         ActiveDiscount = discount,
@@ -135,8 +185,10 @@ namespace YPDan0101.Pages
             if (!(LbProducts.SelectedItem is ProductItem p)) { MessageBox.Show("Выберите товар.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
             using (var db = new YpDan0101Entities1())
             {
-                // ИСПРАВЛЕНО: OrderProduct (без s)
-                if (db.OrderProduct.Any(o => o.ID_Product == p.ID)) { MessageBox.Show("Товар есть в заказах, удалить нельзя.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Stop); return; }
+                int orderCount = db.Database.SqlQuery<int>(
+                    "SELECT COUNT(*) FROM OrderProduct WHERE ID_Product = @p0", p.ID).FirstOrDefault();
+                if (orderCount > 0) { MessageBox.Show("Товар есть в заказах, удалить нельзя.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Stop); return; }
+
                 var del = db.Products.FirstOrDefault(x => x.ID_Product == p.ID);
                 if (del != null) { db.Products.Remove(del); db.SaveChanges(); LoadData(); }
             }
