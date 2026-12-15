@@ -33,7 +33,7 @@ namespace YPDan0101.Pages
                 MessageBox.Show("Введите логин и пароль.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-
+            //
             using (var db = new YpDan0101Entities1())
             {
                 var user = db.Users.FirstOrDefault(u => u.Login == login && u.Password == password);
