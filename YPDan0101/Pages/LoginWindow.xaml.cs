@@ -10,18 +10,15 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace YPDan0101
-{
-    // 94d5ous@gmail.com uzWC67
-    public partial class MainWindow : Window
-    {
-        // Твой контекст базы данных (имя может отличаться, проверь в Model1.Context.cs)
-        private YpDan0101Entities db = new YpDan0101Entities();
 
-        public MainWindow()
+
+namespace YPDan0101.Pages
+{
+    public partial class LoginWindow : Window
+    {
+        public LoginWindow()
         {
             InitializeComponent();
         }
@@ -33,35 +30,30 @@ namespace YPDan0101
 
             if (string.IsNullOrEmpty(login) || string.IsNullOrEmpty(password))
             {
-                MessageBox.Show("Введите логин и пароль!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Введите логин и пароль.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            // Используем YpDan0101Entities и Users (
-            using (var db = new YpDan0101Entities())
+            using (var db = new YpDan0101Entities1())
             {
                 var user = db.Users.FirstOrDefault(u => u.Login == login && u.Password == password);
-
                 if (user != null)
                 {
-                    string roleName = user.Roles.RoleName;
-                    string fio = user.FIO;
-
-                    CatalogWindow catalog = new CatalogWindow(roleName, fio);
-                    catalog.Show();
+                    ProductWindow pw = new ProductWindow(user.ID_Role, user.FIO, user.Login);
+                    pw.Show();
                     this.Close();
                 }
                 else
                 {
-                    MessageBox.Show("Неверный логин или пароль!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show("Неверный логин или пароль.", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
 
         private void BtnGuest_Click(object sender, RoutedEventArgs e)
         {
-            CatalogWindow catalog = new CatalogWindow("Гость", "Гость");
-            catalog.Show();
+            ProductWindow pw = new ProductWindow("Гость", "Гость", "");
+            pw.Show();
             this.Close();
         }
     }

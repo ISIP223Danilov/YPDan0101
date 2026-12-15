@@ -13,10 +13,10 @@ namespace YPDan0101
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
     
-    public partial class YpDan0101Entities : DbContext
+    public partial class YpDan0101Entities1 : DbContext
     {
-        public YpDan0101Entities()
-            : base("name=YpDan0101Entities")
+        public YpDan0101Entities1()
+            : base("name=YpDan0101Entities1")
         {
         }
     
@@ -36,5 +36,6 @@ namespace YPDan0101
         public DbSet<Suppliers> Suppliers { get; set; }
         public DbSet<sysdiagrams> sysdiagrams { get; set; }
         public DbSet<Users> Users { get; set; }
+        public DbSet<OrderProduct> OrderProduct { get; set; }
     }
 }

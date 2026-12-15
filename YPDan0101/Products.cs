@@ -17,6 +17,7 @@ namespace YPDan0101
         public Products()
         {
             this.C_Available_sizes_ = new HashSet<C_Available_sizes_>();
+            this.OrderProduct = new HashSet<OrderProduct>();
         }
     
         public string ID_Product { get; set; }
@@ -36,5 +37,6 @@ namespace YPDan0101
         public virtual Manufactures Manufactures { get; set; }
         public virtual ProductCategories ProductCategories { get; set; }
         public virtual Suppliers Suppliers { get; set; }
+        public virtual ICollection<OrderProduct> OrderProduct { get; set; }
     }
 }

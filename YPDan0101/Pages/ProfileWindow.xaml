@@ -1,0 +1,66 @@
+﻿<Window x:Class="YPDan0101.Pages.ProfileWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Личный кабинет - ООО Обувь" Height="550" Width="500"
+        WindowStartupLocation="CenterScreen"
+        Style="{DynamicResource AppWindowStyle}">
+
+    <Grid Margin="20" Background="{DynamicResource PrimaryBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ФИО пользователя -->
+        <TextBlock Grid.Row="0" x:Name="TbFio" FontSize="18" FontWeight="Bold"
+                   Foreground="{DynamicResource AccentBrush}" Margin="0,0,0,20"/>
+
+        <!-- Смена пароля -->
+        <StackPanel Grid.Row="1">
+            <TextBlock Text="Смена пароля:" FontSize="16" FontWeight="Bold" Margin="0,10,0,10"/>
+
+            <TextBlock Text="Текущий пароль:" Margin="0,0,0,5"/>
+            <PasswordBox x:Name="PbOldPass" Height="25" Margin="0,0,0,10"/>
+
+            <TextBlock Text="Новый пароль:" Margin="0,0,0,5"/>
+            <PasswordBox x:Name="PbNewPass" Height="25" Margin="0,0,0,10"/>
+
+            <Button Content="Сменить пароль" Height="35"
+                    Click="BtnChangePass_Click" HorizontalAlignment="Left" Width="150"/>
+        </StackPanel>
+
+        <!-- Корзина -->
+        <StackPanel Grid.Row="3" Margin="0,20,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Корзина:" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Content="Очистить корзину"
+                        Background="{DynamicResource DangerBrush}" Foreground="White"
+                        Padding="10,5" Click="BtnClearCart_Click"/>
+            </Grid>
+
+            <ListBox x:Name="LbCartItems" Height="150" Margin="0,10,0,0"
+                     Background="{DynamicResource PrimaryBackgroundBrush}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding ProductName}" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="Удалить"
+                                    Background="{DynamicResource DangerBrush}" Foreground="White"
+                                    Padding="5,2" Click="BtnRemoveFromCart_Click" Margin="5,0,0,0"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </StackPanel>
+    </Grid>
+</Window>

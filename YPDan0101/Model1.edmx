@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-      <Schema Namespace="Хранилище YpDan0101Model" Provider="System.Data.SqlClient" ProviderManifestToken="2008" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+    <Schema Namespace="Хранилище YpDan0101Model" Provider="System.Data.SqlClient" ProviderManifestToken="2008" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="'Available sizes'">
           <Key>
             <PropertyRef Name="ID_AvS" />
@@ -21,14 +21,16 @@
           <Property Name="ID_Manufacturer" Type="nvarchar" MaxLength="255" Nullable="false" />
           <Property Name="Manufacturer Name" Type="nvarchar" MaxLength="255" />
         </EntityType>
-        <!--Ошибки, обнаруженные при создании:
-предупреждение 6013: Первичный ключ в таблице или представлении "YpDan0101.dbo.OrderProduct" не определен, его не удалось вывести. Эта таблица или представление исключены. Чтобы использовать сущность, необходимо проверить схему, добавить правильные ключи и раскомментировать ее.
         <EntityType Name="OrderProduct">
-          <Property Name="ID_Product" Type="nvarchar" MaxLength="255" />
-          <Property Name="ID_Order" Type="nvarchar" MaxLength="255" />
+          <Key>
+            <PropertyRef Name="ID_or" />
+          </Key>
+          <Property Name="ID_Product" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="ID_Order" Type="nvarchar" MaxLength="255" Nullable="false" />
           <Property Name="Quantity" Type="float" />
           <Property Name="Produckt SKU" Type="nvarchar" MaxLength="255" />
-        </EntityType>-->
+          <Property Name="ID_or" Type="nvarchar" MaxLength="50" Nullable="false" />
+        </EntityType>
         <EntityType Name="Orders">
           <Key>
             <PropertyRef Name="ID_Order" />
@@ -126,12 +128,30 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <!--Ошибки, обнаруженные при создании:
-ошибка 6004: Невозможно найти таблицу "YpDan0101.dbo.OrderProduct", на которую ссылается связь.
-        <Association Name="FK_OrderProduct_Orders" />-->
-        <!--Ошибки, обнаруженные при создании:
-ошибка 6004: Невозможно найти таблицу "YpDan0101.dbo.OrderProduct", на которую ссылается связь.
-        <Association Name="FK_OrderProduct_Products" />-->
+        <Association Name="FK_OrderProduct_Orders1">
+          <End Role="Orders" Type="Self.Orders" Multiplicity="1" />
+          <End Role="OrderProduct" Type="Self.OrderProduct" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Orders">
+              <PropertyRef Name="ID_Order" />
+            </Principal>
+            <Dependent Role="OrderProduct">
+              <PropertyRef Name="ID_Order" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_OrderProduct_Products1">
+          <End Role="Products" Type="Self.Products" Multiplicity="1" />
+          <End Role="OrderProduct" Type="Self.OrderProduct" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Products">
+              <PropertyRef Name="ID_Product" />
+            </Principal>
+            <Dependent Role="OrderProduct">
+              <PropertyRef Name="ID_Product" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_Orders_OrderStatuses">
           <End Role="OrderStatuses" Type="Self.OrderStatuses" Multiplicity="0..1" />
           <End Role="Orders" Type="Self.Orders" Multiplicity="*" />
@@ -219,6 +239,7 @@
         <EntityContainer Name="Хранилище YpDan0101ModelContainer">
           <EntitySet Name="'Available sizes'" EntityType="Self.'Available sizes'" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Manufactures" EntityType="Self.Manufactures" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="OrderProduct" EntityType="Self.OrderProduct" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Orders" EntityType="Self.Orders" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="OrderStatuses" EntityType="Self.OrderStatuses" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ProductCategories" EntityType="Self.ProductCategories" Schema="dbo" store:Type="Tables" />
@@ -231,6 +252,14 @@
           <AssociationSet Name="FK_'Available sizes'_Products" Association="Self.FK_'Available sizes'_Products">
             <End Role="Products" EntitySet="Products" />
             <End Role="'Available sizes'" EntitySet="'Available sizes'" />
+          </AssociationSet>
+          <AssociationSet Name="FK_OrderProduct_Orders1" Association="Self.FK_OrderProduct_Orders1">
+            <End Role="Orders" EntitySet="Orders" />
+            <End Role="OrderProduct" EntitySet="OrderProduct" />
+          </AssociationSet>
+          <AssociationSet Name="FK_OrderProduct_Products1" Association="Self.FK_OrderProduct_Products1">
+            <End Role="Products" EntitySet="Products" />
+            <End Role="OrderProduct" EntitySet="OrderProduct" />
           </AssociationSet>
           <AssociationSet Name="FK_Orders_OrderStatuses" Association="Self.FK_Orders_OrderStatuses">
             <End Role="OrderStatuses" EntitySet="OrderStatuses" />
@@ -261,8 +290,7 @@
             <End Role="Users" EntitySet="Users" />
           </AssociationSet>
         </EntityContainer>
-      </Schema>
-    </edmx:StorageModels>
+      </Schema></edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="YpDan0101Model" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -299,6 +327,7 @@
           <NavigationProperty Name="OrderStatuses" Relationship="Self.FK_Orders_OrderStatuses" FromRole="Orders" ToRole="OrderStatuses" />
           <NavigationProperty Name="PVZ" Relationship="Self.FK_Orders_PVZ" FromRole="Orders" ToRole="PVZ" />
           <NavigationProperty Name="Users" Relationship="Self.FK_Orders_Users" FromRole="Orders" ToRole="Users" />
+          <NavigationProperty Name="OrderProduct" Relationship="YpDan0101Model.FK_OrderProduct_Orders1" FromRole="Orders" ToRole="OrderProduct" />
         </EntityType>
         <EntityType Name="OrderStatuses">
           <Key>
@@ -336,6 +365,7 @@
           <NavigationProperty Name="Manufactures" Relationship="Self.FK_Products_Manufactures" FromRole="Products" ToRole="Manufactures" />
           <NavigationProperty Name="ProductCategories" Relationship="Self.FK_Products_ProductCategories" FromRole="Products" ToRole="ProductCategories" />
           <NavigationProperty Name="Suppliers" Relationship="Self.FK_Products_Suppliers" FromRole="Products" ToRole="Suppliers" />
+          <NavigationProperty Name="OrderProduct" Relationship="YpDan0101Model.FK_OrderProduct_Products1" FromRole="Products" ToRole="OrderProduct" />
         </EntityType>
         <EntityType Name="PVZ">
           <Key>
@@ -479,7 +509,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <EntityContainer Name="YpDan0101Entities" annotation:LazyLoadingEnabled="true">
+        <EntityContainer Name="YpDan0101Entities1" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="C_Available_sizes_" EntityType="Self.C_Available_sizes_" />
           <EntitySet Name="Manufactures" EntityType="Self.Manufactures" />
           <EntitySet Name="Orders" EntityType="Self.Orders" />
@@ -523,13 +553,58 @@
             <End Role="Roles" EntitySet="Roles" />
             <End Role="Users" EntitySet="Users" />
           </AssociationSet>
+          <EntitySet Name="OrderProduct" EntityType="YpDan0101Model.OrderProduct" />
+          <AssociationSet Name="FK_OrderProduct_Orders1" Association="YpDan0101Model.FK_OrderProduct_Orders1">
+            <End Role="Orders" EntitySet="Orders" />
+            <End Role="OrderProduct" EntitySet="OrderProduct" />
+          </AssociationSet>
+          <AssociationSet Name="FK_OrderProduct_Products1" Association="YpDan0101Model.FK_OrderProduct_Products1">
+            <End Role="Products" EntitySet="Products" />
+            <End Role="OrderProduct" EntitySet="OrderProduct" />
+          </AssociationSet>
         </EntityContainer>
+        <EntityType Name="OrderProduct">
+          <Key>
+            <PropertyRef Name="ID_or" />
+          </Key>
+          <Property Name="ID_Product" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ID_Order" Type="String" Nullable="false" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="Quantity" Type="Double" />
+          <Property Name="Produckt_SKU" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="ID_or" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="Orders" Relationship="YpDan0101Model.FK_OrderProduct_Orders1" FromRole="OrderProduct" ToRole="Orders" />
+          <NavigationProperty Name="Products" Relationship="YpDan0101Model.FK_OrderProduct_Products1" FromRole="OrderProduct" ToRole="Products" />
+        </EntityType>
+        <Association Name="FK_OrderProduct_Orders1">
+          <End Type="YpDan0101Model.Orders" Role="Orders" Multiplicity="1" />
+          <End Type="YpDan0101Model.OrderProduct" Role="OrderProduct" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Orders">
+              <PropertyRef Name="ID_Order" />
+            </Principal>
+            <Dependent Role="OrderProduct">
+              <PropertyRef Name="ID_Order" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_OrderProduct_Products1">
+          <End Type="YpDan0101Model.Products" Role="Products" Multiplicity="1" />
+          <End Type="YpDan0101Model.OrderProduct" Role="OrderProduct" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Products">
+              <PropertyRef Name="ID_Product" />
+            </Principal>
+            <Dependent Role="OrderProduct">
+              <PropertyRef Name="ID_Product" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
     <edmx:Mappings>
       <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
-        <EntityContainerMapping StorageEntityContainer="Хранилище YpDan0101ModelContainer" CdmEntityContainer="YpDan0101Entities">
+        <EntityContainerMapping StorageEntityContainer="Хранилище YpDan0101ModelContainer" CdmEntityContainer="YpDan0101Entities1">
           <EntitySetMapping Name="C_Available_sizes_">
             <EntityTypeMapping TypeName="YpDan0101Model.C_Available_sizes_">
               <MappingFragment StoreEntitySet="'Available sizes'">
@@ -639,6 +714,17 @@
                 <ScalarProperty Name="FIO" ColumnName="FIO" />
                 <ScalarProperty Name="Login" ColumnName="Login" />
                 <ScalarProperty Name="Password" ColumnName="Password" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="OrderProduct">
+            <EntityTypeMapping TypeName="YpDan0101Model.OrderProduct">
+              <MappingFragment StoreEntitySet="OrderProduct">
+                <ScalarProperty Name="ID_or" ColumnName="ID_or" />
+                <ScalarProperty Name="Produckt_SKU" ColumnName="Produckt SKU" />
+                <ScalarProperty Name="Quantity" ColumnName="Quantity" />
+                <ScalarProperty Name="ID_Order" ColumnName="ID_Order" />
+                <ScalarProperty Name="ID_Product" ColumnName="ID_Product" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

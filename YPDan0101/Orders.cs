@@ -14,6 +14,11 @@ namespace YPDan0101
     
     public partial class Orders
     {
+        public Orders()
+        {
+            this.OrderProduct = new HashSet<OrderProduct>();
+        }
+    
         public string ID_Order { get; set; }
         public string Order_item_number { get; set; }
         public Nullable<System.DateTime> Order_Date { get; set; }
@@ -26,5 +31,6 @@ namespace YPDan0101
         public virtual OrderStatuses OrderStatuses { get; set; }
         public virtual PVZ PVZ { get; set; }
         public virtual Users Users { get; set; }
+        public virtual ICollection<OrderProduct> OrderProduct { get; set; }
     }
 }
