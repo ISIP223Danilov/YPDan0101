@@ -167,6 +167,8 @@
       <LastGenOutput>Model1.Designer.cs</LastGenOutput>
     </EntityDeploy>
     <None Include="Dock\Yp0101Dan.xlsx" />
+    <None Include="Dock\дигрпмааEr.pdf" />
+    <None Include="Dock\СхемаДан.pdf" />
     <None Include="Model1.edmx.diagram">
       <DependentUpon>Model1.edmx</DependentUpon>
     </None>
