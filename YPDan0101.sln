@@ -7,10 +7,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "YPDan0101", "YPDan0101\YPDa
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Элементы решения", "Элементы решения", "{754FC069-D67B-A9D7-50A1-8D1CA196D8F1}"
 	ProjectSection(SolutionItems) = preProject
-		..\..\..\Pictures\bd.png = ..\..\..\Pictures\bd.png
 		..\..\..\Downloads\Yp0101Dan.xlsx = ..\..\..\Downloads\Yp0101Dan.xlsx
-		..\..\..\Documents\Ypscript.sql = ..\..\..\Documents\Ypscript.sql
+		..\..\..\Downloads\СкриптДанилов.sql = ..\..\..\Downloads\СкриптДанилов.sql
+		..\..\..\OneDrive\Изображения\схемаERBDdanilov.png = ..\..\..\OneDrive\Изображения\схемаERBDdanilov.png
 	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WSUniversalLib", "WSUniversalLib\WSUniversalLib.csproj", "{BA1CA443-F17B-429D-8B3C-F0F450A57E14}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -22,6 +24,10 @@ Global
 		{27581696-02DB-42E1-B79C-3C409A952B37}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{27581696-02DB-42E1-B79C-3C409A952B37}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{27581696-02DB-42E1-B79C-3C409A952B37}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BA1CA443-F17B-429D-8B3C-F0F450A57E14}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BA1CA443-F17B-429D-8B3C-F0F450A57E14}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BA1CA443-F17B-429D-8B3C-F0F450A57E14}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BA1CA443-F17B-429D-8B3C-F0F450A57E14}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

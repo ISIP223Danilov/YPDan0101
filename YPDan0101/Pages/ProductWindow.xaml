@@ -131,7 +131,7 @@
                                     <TextBlock Text="{Binding QuantityInStock, StringFormat='Количество на складе: {0}'}"
                                                Foreground="{Binding TextColor}" FontSize="13" Margin="0,1"/>
 
-                                    <!-- ЦЕНА -->
+                                    <!-- ЦЕНА: старая чёрная зачёркнутая, новая красная -->
                                     <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                         <TextBlock Text="{Binding Price, StringFormat='{}{0:0.##} руб.'}"
                                                    Foreground="{Binding PriceColor}"
@@ -139,7 +139,7 @@
                                                    FontSize="15" FontWeight="Bold" Margin="0,0,10,0"/>
                                         <TextBlock Text="{Binding FinalPrice, StringFormat='{}{0:0.##} руб.'}"
                                                    Visibility="{Binding FinalPriceVisibility}"
-                                                   Foreground="{Binding TextColor}"
+                                                   Foreground="{Binding FinalPriceColor}"
                                                    FontSize="15" FontWeight="Bold"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -233,6 +233,10 @@
         <Border x:Name="AdminPanel" Grid.Row="3" Background="White" Padding="12"
                 BorderBrush="#DDDDDD" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Text="Кол-во для закупки:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox x:Name="TbOrderCount" Width="60" Height="28" Text="1" VerticalContentAlignment="Center" Margin="0,0,10,0"/>
+                <Button Content="Рассчитать закупку" Padding="14,8" Margin="0,0,10,0"
+                        Background="#00FA9A" FontWeight="Bold" Click="BtnCalculateOrder_Click"/>
                 <Button Content="Добавить товар" Padding="14,8" Margin="0,0,10,0"
                         Background="#00FA9A" FontWeight="Bold" Click="BtnAddProduct_Click"/>
                 <Button Content="Редактировать" Padding="14,8" Margin="0,0,10,0"

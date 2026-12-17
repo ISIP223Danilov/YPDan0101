@@ -8,6 +8,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using WSUniversalLib;
 
 namespace YPDan0101.Pages
 {
@@ -31,9 +32,12 @@ namespace YPDan0101.Pages
         public Brush CardBackground { get; set; }
         public Brush TextColor { get; set; }
         public Brush PriceColor { get; set; }
+        public Brush FinalPriceColor { get; set; } // красная новая цена
         public TextDecorationCollection PriceDecoration { get; set; }
         public Visibility FinalPriceVisibility { get; set; }
         public Visibility BuyButtonVisibility { get; set; }
+        public string CategoryId { get; set; }
+        public string SupplierId { get; set; }
     }
 
     public class CartItem : INotifyPropertyChanged
@@ -58,7 +62,6 @@ namespace YPDan0101.Pages
         public double TotalItemPrice => UnitPrice * Quantity;
 
         public event PropertyChangedEventHandler PropertyChanged;
-
         protected void OnPropertyChanged(string name) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
@@ -121,14 +124,12 @@ namespace YPDan0101.Pages
 
         private bool IsGuest => _role == "Гость" || string.IsNullOrEmpty(_login);
 
-        // --- НАСТРОЙКА ИНТЕРФЕЙСА ПО РОЛИ ---
         private void SetupRoleUI()
         {
             BtnProfile.Visibility = IsGuest ? Visibility.Collapsed : Visibility.Visible;
             CartPanel.Visibility = IsGuest ? Visibility.Collapsed : Visibility.Visible;
             CartColumn.Width = IsGuest ? new GridLength(0) : new GridLength(340);
 
-            // Клиент и Гость: только просмотр товаров (без поиска, фильтров, сортировки и кнопки заказов)
             if (_role == "Клиент" || _role == "Авторизованный клиент" || _role == "R003" || IsGuest)
             {
                 FilterPanel.Visibility = Visibility.Collapsed;
@@ -137,7 +138,6 @@ namespace YPDan0101.Pages
                 SupplierFilterPanel.Visibility = Visibility.Collapsed;
                 ManufacturerFilterPanel.Visibility = Visibility.Collapsed;
             }
-            // Менеджер: просмотр товаров (с фильтрами, поиском, сортировкой) + просмотр заказов
             else if (_role == "Менеджер" || _role == "R002")
             {
                 FilterPanel.Visibility = Visibility.Visible;
@@ -147,7 +147,6 @@ namespace YPDan0101.Pages
                 SupplierFilterPanel.Visibility = Visibility.Visible;
                 ManufacturerFilterPanel.Visibility = Visibility.Visible;
             }
-            // Администратор: полный доступ к товарам и заказам
             else if (_role == "Администратор" || _role == "R001")
             {
                 FilterPanel.Visibility = Visibility.Visible;
@@ -159,8 +158,6 @@ namespace YPDan0101.Pages
             }
         }
 
-
-        // --- ЗАГРУЗКА ФИЛЬТРОВ ---
         private void LoadSuppliersAndManufacturers()
         {
             try
@@ -182,7 +179,6 @@ namespace YPDan0101.Pages
             }
         }
 
-        // --- ЗАГРУЗКА ПВЗ ---
         private void LoadPvzList()
         {
             try
@@ -200,7 +196,6 @@ namespace YPDan0101.Pages
             }
         }
 
-        // --- ЗАГРУЗКА ДАННЫХ ---
         private void LoadData()
         {
             try
@@ -221,6 +216,7 @@ namespace YPDan0101.Pages
                         Brush bgColor = Brushes.White;
                         Brush textColor = Brushes.Black;
                         Brush priceColor = Brushes.Black;
+                        Brush finalPriceColor = Brushes.Black;
                         TextDecorationCollection decoration = null;
                         Visibility finalPriceVis = Visibility.Collapsed;
 
@@ -234,34 +230,27 @@ namespace YPDan0101.Pages
                             textColor = Brushes.White;
                         }
 
+                        // Старая цена — чёрная и зачёркнутая, новая — красная
                         if (discount > 0)
                         {
-                            priceColor = Brushes.Red;
+                            priceColor = Brushes.Black;
                             decoration = TextDecorations.Strikethrough;
+                            finalPriceColor = Brushes.Red;
                             finalPriceVis = Visibility.Visible;
                         }
 
-                        // ЛОГИКА ПОИСКА КАРТИНКИ (КАК В СТАРОМ ФАЙЛЕ)
                         string photoName = string.IsNullOrWhiteSpace(p.Photo) || p.Photo.Trim() == "-"
                             ? "picture.png"
                             : p.Photo.Trim();
 
                         string searchPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", photoName);
-
                         if (!File.Exists(searchPath))
-                        {
                             searchPath = Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName, "Images", photoName);
-                        }
-
                         if (!File.Exists(searchPath))
-                        {
                             searchPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Images", "picture.png");
-                        }
-
                         if (!File.Exists(searchPath))
-                        {
                             searchPath = Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName, "Images", "picture.png");
-                        }
+
                         _allProducts.Add(new ProductItem
                         {
                             ID = p.ID_Product,
@@ -280,9 +269,12 @@ namespace YPDan0101.Pages
                             CardBackground = bgColor,
                             TextColor = textColor,
                             PriceColor = priceColor,
+                            FinalPriceColor = finalPriceColor,
                             PriceDecoration = decoration,
                             FinalPriceVisibility = finalPriceVis,
-                            BuyButtonVisibility = IsGuest ? Visibility.Collapsed : Visibility.Visible
+                            BuyButtonVisibility = IsGuest ? Visibility.Collapsed : Visibility.Visible,
+                            CategoryId = p.ID_Category,
+                            SupplierId = p.ID_Supplier
                         });
                     }
                     ApplyFilters();
@@ -294,12 +286,14 @@ namespace YPDan0101.Pages
                 MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-        // --- ФИЛЬТРАЦИЯ И СОРТИРОВКА ---
+
         private void FilterChanged(object sender, EventArgs e) => ApplyFilters();
+
         private void ApplyFilters()
         {
             if (_allProducts == null) return;
             var filtered = _allProducts.AsEnumerable();
+
             string searchText = TbSearch.Text?.Trim().ToLower() ?? "";
             if (!string.IsNullOrEmpty(searchText))
             {
@@ -311,24 +305,21 @@ namespace YPDan0101.Pages
                 (p.SupplierName != null && p.SupplierName.ToLower().Contains(searchText))
                 );
             }
+
             if (CbDiscountFilter.SelectedIndex > 0)
             {
                 int filterIndex = CbDiscountFilter.SelectedIndex;
-                if (filterIndex == 1)
-                    filtered = filtered.Where(p => p.ActiveDiscount >= 0 && p.ActiveDiscount <= 11.99);
-                else if (filterIndex == 2)
-                    filtered = filtered.Where(p => p.ActiveDiscount >= 12 && p.ActiveDiscount <= 18.99);
-                else if (filterIndex == 3)
-                    filtered = filtered.Where(p => p.ActiveDiscount >= 19);
+                if (filterIndex == 1) filtered = filtered.Where(p => p.ActiveDiscount >= 0 && p.ActiveDiscount <= 11.99);
+                else if (filterIndex == 2) filtered = filtered.Where(p => p.ActiveDiscount >= 12 && p.ActiveDiscount <= 18.99);
+                else if (filterIndex == 3) filtered = filtered.Where(p => p.ActiveDiscount >= 19);
             }
+
             if (CbSupplierFilter.SelectedItem is Suppliers selectedSupplier && selectedSupplier.ID_Supplier != "ALL")
-            {
                 filtered = filtered.Where(p => p.SupplierName == selectedSupplier.Supplier_Name);
-            }
+
             if (CbManufacturerFilter.SelectedItem is Manufactures selectedManufacturer && selectedManufacturer.ID_Manufacturer != "ALL")
-            {
                 filtered = filtered.Where(p => p.ManufacturerName == selectedManufacturer.Manufacturer_Name);
-            }
+
             int sortIndex = CbSort.SelectedIndex;
             if (sortIndex == 1) filtered = filtered.OrderBy(p => p.Price);
             else if (sortIndex == 2) filtered = filtered.OrderByDescending(p => p.Price);
@@ -336,27 +327,30 @@ namespace YPDan0101.Pages
             else if (sortIndex == 4) filtered = filtered.OrderByDescending(p => p.QuantityInStock);
             else if (sortIndex == 5) filtered = filtered.OrderBy(p => p.ActiveDiscount);
             else if (sortIndex == 6) filtered = filtered.OrderByDescending(p => p.ActiveDiscount);
+
             LbProducts.ItemsSource = filtered.ToList();
         }
-        // --- НАВИГАЦИЯ ---
+
         private void BtnBack_Click(object sender, RoutedEventArgs e)
         {
             CartService.Clear();
             new LoginWindow().Show();
             Close();
         }
+
         private void BtnProfile_Click(object sender, RoutedEventArgs e)
         {
             new ProfileWindow().ShowDialog();
             UpdateCartTotal();
         }
+
         private void BtnOrders_Click(object sender, RoutedEventArgs e)
         {
             OrdersWindow ordersWin = new OrdersWindow(_role, _login);
             ordersWin.ShowDialog();
             LoadData();
         }
-        // --- УПРАВЛЕНИЕ КОРЗИНОЙ ---
+
         private void BtnAddToCart_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as Button)?.DataContext is ProductItem product)
@@ -375,6 +369,7 @@ namespace YPDan0101.Pages
                 UpdateCartTotal();
             }
         }
+
         private void BtnIncreaseQty_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as Button)?.Tag is CartItem item)
@@ -389,6 +384,7 @@ namespace YPDan0101.Pages
                 UpdateCartTotal();
             }
         }
+
         private void BtnDecreaseQty_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as Button)?.Tag is CartItem item)
@@ -398,6 +394,7 @@ namespace YPDan0101.Pages
                 UpdateCartTotal();
             }
         }
+
         private void BtnRemoveFromCart_Click(object sender, RoutedEventArgs e)
         {
             if ((sender as Button)?.Tag is CartItem item)
@@ -406,12 +403,13 @@ namespace YPDan0101.Pages
                 UpdateCartTotal();
             }
         }
+
         private void UpdateCartTotal()
         {
             double total = CartService.CartItems.Sum(x => x.TotalItemPrice);
             TbCartTotal.Text = $"Итого: {total:0.##} руб.";
         }
-        // --- ОФОРМЛЕНИЕ ЗАКАЗА ---
+
         private void BtnCreateOrder_Click(object sender, RoutedEventArgs e)
         {
             if (CartService.CartItems.Count == 0)
@@ -419,11 +417,13 @@ namespace YPDan0101.Pages
                 MessageBox.Show("Корзина пуста!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+
             if (CbPvz.SelectedItem == null)
             {
                 MessageBox.Show("Пожалуйста, выберите пункт выдачи заказа!", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+
             try
             {
                 using (var db = new YpDan0101Entities1())
@@ -434,6 +434,7 @@ namespace YPDan0101.Pages
                         MessageBox.Show("Ошибка определения пользователя!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
                         return;
                     }
+
                     var lastOrder = db.Orders.OrderByDescending(o => o.ID_Order).FirstOrDefault();
                     string newOrderId = "OR001";
                     if (lastOrder != null && lastOrder.ID_Order.Length > 2 &&
@@ -441,14 +442,17 @@ namespace YPDan0101.Pages
                     {
                         newOrderId = "OR" + (num + 1).ToString("D3");
                     }
+
                     var firstStatus = db.OrderStatuses.FirstOrDefault();
                     int maxCode = db.Orders.Any() ? (db.Orders.Max(o => (int?)o.Code) ?? 900) : 900;
+
                     string orderArticle = "";
                     foreach (var item in CartService.CartItems)
                     {
                         var p = db.Products.FirstOrDefault(x => x.ID_Product == item.ProductId);
                         if (p != null) orderArticle += p.Produckt_SKU + item.Quantity;
                     }
+
                     var selectedPvz = CbPvz.SelectedItem as PVZ;
                     var newOrder = new Orders
                     {
@@ -461,13 +465,16 @@ namespace YPDan0101.Pages
                         Code = maxCode + 1,
                         ID_OrderStatus = firstStatus != null ? firstStatus.ID_OrderStatus : "ORS01"
                     };
+
                     db.Orders.Add(newOrder);
+
                     foreach (var item in CartService.CartItems)
                     {
                         int remainingToDeduct = item.Quantity;
                         var sizes = db.C_Available_sizes_
                         .Where(s => s.ID_Product == item.ProductId && s.Quantity_in_stock > 0)
                         .ToList();
+
                         foreach (var size in sizes)
                         {
                             if (remainingToDeduct <= 0) break;
@@ -476,6 +483,7 @@ namespace YPDan0101.Pages
                             size.Quantity_in_stock = available - deduct;
                             remainingToDeduct -= deduct;
                         }
+
                         db.OrderProduct.Add(new OrderProduct
                         {
                             ID_Order = newOrderId,
@@ -483,9 +491,11 @@ namespace YPDan0101.Pages
                             Quantity = item.Quantity
                         });
                     }
+
                     db.SaveChanges();
                     MessageBox.Show($"Заказ №{newOrderId} успешно оформлен! Код получения: {maxCode + 1}", "Успех",
                     MessageBoxButton.OK, MessageBoxImage.Information);
+
                     CartService.Clear();
                     UpdateCartTotal();
                     LoadData();
@@ -497,11 +507,12 @@ namespace YPDan0101.Pages
                 "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-        // --- АДМИН ПАНЕЛЬ ---
+
         private void BtnAddProduct_Click(object sender, RoutedEventArgs e)
         {
             if (new ProductEditWindow().ShowDialog() == true) LoadData();
         }
+
         private void BtnEditProduct_Click(object sender, RoutedEventArgs e)
         {
             if (LbProducts.SelectedItem is ProductItem p)
@@ -514,6 +525,7 @@ namespace YPDan0101.Pages
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
+
         private void BtnDeleteProduct_Click(object sender, RoutedEventArgs e)
         {
             if (!(LbProducts.SelectedItem is ProductItem p))
@@ -522,9 +534,11 @@ namespace YPDan0101.Pages
                 MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+
             if (MessageBox.Show($"Вы действительно хотите удалить товар «{p.ProductName}»?", "Подтверждение удаления",
             MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
+
             try
             {
                 using (var db = new YpDan0101Entities1())
@@ -536,11 +550,11 @@ namespace YPDan0101.Pages
                         "Ошибка удаления", MessageBoxButton.OK, MessageBoxImage.Error);
                         return;
                     }
+
                     var sizes = db.C_Available_sizes_.Where(s => s.ID_Product == p.ID).ToList();
                     if (sizes.Any())
-                    {
                         db.C_Available_sizes_.RemoveRange(sizes);
-                    }
+
                     var del = db.Products.FirstOrDefault(x => x.ID_Product == p.ID);
                     if (del != null)
                     {
@@ -557,6 +571,84 @@ namespace YPDan0101.Pages
                 MessageBox.Show("Ошибка при удалении товара:\n" + (ex.InnerException?.InnerException?.Message ?? ex.Message),
                 "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        // ==================== РАСЧЕТ ЗАКУПКИ (БИБЛИОТЕКА) ====================
+
+        private void BtnCalculateOrder_Click(object sender, RoutedEventArgs e)
+        {
+            if (!(LbProducts.SelectedItem is ProductItem p))
+            {
+                MessageBox.Show("Выберите товар для расчёта закупки!", "Внимание",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            int count = 1;
+            if (int.TryParse(TbOrderCount?.Text, out int parsed) && parsed > 0)
+                count = parsed;
+            else
+            {
+                MessageBox.Show("Введите корректное количество для закупки (целое положительное число)!",
+                    "Ошибка ввода", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            int categoryId = ParseNumericId(p.CategoryId);
+            int supplierId = ParseNumericId(p.SupplierId);
+
+            if (categoryId < 1 || supplierId < 1)
+            {
+                MessageBox.Show("Не удалось определить категорию или поставщика товара для расчёта!",
+                    "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            try
+            {
+                var calc = new Calculation();
+                int result = calc.GetQuantityForOrder(
+                    categoryId,
+                    supplierId,
+                    count,
+                    (float)p.Price,
+                    (float)p.ActiveDiscount
+                );
+
+                if (result == -1)
+                {
+                    MessageBox.Show("Некорректные данные для расчёта закупки.\n" +
+                        "Проверьте количество, цену и скидку.",
+                        "Ошибка расчёта", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+                else
+                {
+                    MessageBox.Show(
+                        $"Расчёт закупки для товара:\n" +
+                        $"— Наименование: {p.ProductName}\n" +
+                        $"— Количество для заказа: {count}\n" +
+                        $"— Цена: {p.Price:0.##} руб.\n" +
+                        $"— Скидка: {p.ActiveDiscount:0}%\n" +
+                        $"— Категория (ID): {categoryId}\n" +
+                        $"— Поставщик (ID): {supplierId}\n\n" +
+                        $"ИТОГО условных единиц к закупке: {result}",
+                        "Результат расчёта закупки", MessageBoxButton.OK, MessageBoxImage.Information);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка при расчёте закупки:\n" + ex.Message, "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private int ParseNumericId(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return -1;
+            string digits = new string(id.Where(char.IsDigit).ToArray());
+            if (int.TryParse(digits, out int number) && number > 0)
+                return number;
+            return -1;
         }
     }
 }
