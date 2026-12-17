@@ -9,7 +9,7 @@
 
 // ==== Настройки службы ====
 #define SERVICE_NAME        L"WpfAppMonitorService"
-#define TARGET_PROCESS_NAME L"YPDan0101.exe"       // имя процесса твоего WPF-приложения
+#define TARGET_PROCESS_NAME L"YPDan0101.exe"       
 #define LOG_FILE_NAME       L"WpfMonitorLog.txt"
 #define CHECK_INTERVAL_MS   5000
 
