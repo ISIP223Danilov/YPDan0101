@@ -166,6 +166,7 @@
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>Model1.Designer.cs</LastGenOutput>
     </EntityDeploy>
+    <None Include="Dock\Yp0101Dan.xlsx" />
     <None Include="Model1.edmx.diagram">
       <DependentUpon>Model1.edmx</DependentUpon>
     </None>
@@ -182,6 +183,8 @@
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="Dock\dbДанилов.png" />
+    <Content Include="Dock\СкриптДанилов.sql" />
     <Content Include="Images\1.png" />
     <Content Include="Images\10.jpg" />
     <Content Include="Images\11.png" />
@@ -247,5 +250,6 @@
       <Name>WSUniversalLib</Name>
     </ProjectReference>
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

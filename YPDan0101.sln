@@ -6,11 +6,6 @@ MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "YPDan0101", "YPDan0101\YPDan0101.csproj", "{27581696-02DB-42E1-B79C-3C409A952B37}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Элементы решения", "Элементы решения", "{754FC069-D67B-A9D7-50A1-8D1CA196D8F1}"
-	ProjectSection(SolutionItems) = preProject
-		..\..\..\Downloads\Yp0101Dan.xlsx = ..\..\..\Downloads\Yp0101Dan.xlsx
-		..\..\..\Downloads\СкриптДанилов.sql = ..\..\..\Downloads\СкриптДанилов.sql
-		..\..\..\OneDrive\Изображения\схемаERBDdanilov.png = ..\..\..\OneDrive\Изображения\схемаERBDdanilov.png
-	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WSUniversalLib", "WSUniversalLib\WSUniversalLib.csproj", "{BA1CA443-F17B-429D-8B3C-F0F450A57E14}"
 EndProject
